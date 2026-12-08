@@ -57,3 +57,7 @@ DouyinLiveRecorder/backup_config/
 # 调试截图
 _screenshot*.png
 gui_glass.png
+gui_ui*.png
+gui_exe*.png
+gui_history*.png
+assets/_*.png

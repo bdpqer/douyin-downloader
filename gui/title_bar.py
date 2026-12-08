@@ -6,6 +6,8 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QCursor
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
+from gui.icons import ICON_SIZE, close_icon, glyph_icon, logo_pixmap
+
 
 class TitleBar(QWidget):
     HEIGHT = 46
@@ -20,10 +22,14 @@ class TitleBar(QWidget):
         row.setContentsMargins(18, 6, 10, 4)
         row.setSpacing(10)
 
-        dot = QLabel()
-        dot.setObjectName("brandDot")
-        dot.setFixedSize(10, 10)
-        row.addWidget(dot, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.logo = QLabel()
+        self.logo.setObjectName("brandLogo")
+        pix = logo_pixmap(22)
+        if not pix.isNull():
+            self.logo.setPixmap(pix)
+            self.logo.setFixedSize(22, 22)
+            self.logo.setScaledContents(True)
+            row.addWidget(self.logo, 0, Qt.AlignmentFlag.AlignVCenter)
 
         text = QWidget()
         text.setObjectName("brandText")
@@ -36,10 +42,11 @@ class TitleBar(QWidget):
             col.addWidget(QLabel(subtitle, objectName="subtitle"), 0, Qt.AlignmentFlag.AlignVCenter)
         row.addWidget(text, 1)
 
-        self.btn_min = self._make_button("—", "最小化")
-        self.btn_max = self._make_button("□", "最大化")
-        self.btn_close = self._make_button("✕", "关闭")
+        self.btn_min = self._make_button(glyph_icon("min"), "最小化")
+        self.btn_max = self._make_button(glyph_icon("max"), "最大化")
+        self.btn_close = self._make_button(close_icon(), "关闭")
         self.btn_close.setObjectName("winClose")
+        row.addSpacing(4)
         for btn in (self.btn_min, self.btn_max, self.btn_close):
             row.addWidget(btn, 0, Qt.AlignmentFlag.AlignVCenter)
 
@@ -47,23 +54,29 @@ class TitleBar(QWidget):
         self.btn_max.clicked.connect(self._toggle_max)
         self.btn_close.clicked.connect(lambda: self.window().close())
 
-    def _make_button(self, text: str, tip: str) -> QPushButton:
-        btn = QPushButton(text)
+    def _make_button(self, icon, tip: str) -> QPushButton:
+        btn = QPushButton()
         btn.setObjectName("winBtn")
+        btn.setIcon(icon)
+        btn.setIconSize(ICON_SIZE)
         btn.setToolTip(tip)
-        btn.setFixedSize(36, 28)
+        btn.setFixedSize(34, 26)
         btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         return btn
+
+    def _set_restore_glyph(self, restored: bool):
+        self.btn_max.setIcon(glyph_icon("restore") if restored else glyph_icon("max"))
+        self.btn_max.setToolTip("还原" if restored else "最大化")
 
     def _toggle_max(self):
         win = self.window()
         if win.isMaximized():
             win.showNormal()
-            self.btn_max.setText("□")
+            self._set_restore_glyph(False)
         else:
             win.showMaximized()
-            self.btn_max.setText("❐")
+            self._set_restore_glyph(True)
 
     # ---------- 拖动 ----------
     def mousePressEvent(self, event):
@@ -78,7 +91,7 @@ class TitleBar(QWidget):
             win = self.window()
             if win.isMaximized():
                 win.showNormal()
-                self.btn_max.setText("□")
+                self._set_restore_glyph(False)
             win.move(event.globalPosition().toPoint() - self._drag_pos)
             event.accept()
         else:

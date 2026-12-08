@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Dict, List
 
 import yaml
-from PySide6.QtCore import Qt, QUrl, QSettings, QTimer, Slot
-from PySide6.QtGui import QColor, QDesktopServices, QFont, QIcon
+from PySide6.QtCore import QSize, Qt, QUrl, QSettings, QTimer, Slot
+from PySide6.QtGui import QColor, QCursor, QDesktopServices, QFont, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -41,6 +42,8 @@ from config.config_loader import ConfigLoader
 from core.live_downloader import QUALITY_LABELS, find_ffmpeg
 from gui.cookie_worker import CookieCaptureWorker
 from gui.glass import enable_acrylic, enable_blur_behind, enable_system_backdrop
+from gui.history_view import HistoryView
+from gui.icons import app_icon, glyph_icon
 from gui.live_worker import LiveProbeWorker, LiveRecordWorker
 from gui.title_bar import TitleBar
 from gui.worker import DownloadWorker
@@ -67,11 +70,32 @@ QLabel#title { font-size: 15px; font-weight: 600; color: #161823; }
 QLabel#subtitle { color: rgba(30, 46, 78, 0.85); font-size: 12px; }
 QLabel#brandDot { background: #fe2c55; border-radius: 5px; }
 QPushButton#winBtn {
-    background: transparent; border: none; border-radius: 8px;
-    color: #4a4b52; font-size: 13px;
+    background: transparent; border: none; border-radius: 7px;
+    padding: 0;
 }
-QPushButton#winBtn:hover { background: rgba(22, 24, 35, 0.08); }
-QPushButton#winClose:hover { background: #fe2c55; color: #ffffff; }
+QPushButton#winBtn:hover { background: rgba(255, 255, 255, 0.68); }
+QPushButton#winBtn:pressed { background: rgba(255, 255, 255, 0.9); }
+QPushButton#winClose:hover { background: #fe2c55; }
+QPushButton#winClose:pressed { background: #d81f47; }
+
+QWidget#stepper {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(22, 24, 35, 0.10);
+    border-radius: 9px;
+}
+QWidget#stepper:hover { border-color: rgba(254, 44, 85, 0.45); }
+QToolButton#stepBtn {
+    background: transparent; border: none; border-radius: 13px; padding: 0;
+}
+QToolButton#stepBtn:hover { background: rgba(254, 44, 85, 0.12); }
+QToolButton#stepBtn:pressed { background: rgba(254, 44, 85, 0.22); }
+QToolButton#stepBtn:disabled { background: transparent; }
+QSpinBox#threadSpin {
+    background: transparent; border: none; padding: 0;
+    font-size: 13px; font-weight: 600; color: #1b1d24;
+}
+QSpinBox#threadSpin:focus { border: none; background: transparent; }
+QSpinBox#threadSpin::up-button, QSpinBox#threadSpin::down-button { width: 0; border: none; }
 
 QGroupBox {
     background: rgba(255, 255, 255, 0.44);
@@ -163,6 +187,8 @@ QHeaderView::section {
     padding: 6px; color: rgba(58, 60, 70, 0.72); font-weight: 600;
 }
 QTableCornerButton::section { background: transparent; border: none; }
+QTableWidget::item { padding: 2px 6px; }
+QLabel#hint { color: rgba(48, 56, 74, 0.74); font-size: 12px; }
 
 QLabel#captcha {
     background: rgba(255, 244, 229, 0.92);
@@ -221,6 +247,9 @@ class MainWindow(QMainWindow):
         self._live_autostop = int(live_seconds or 0)
 
         self.setWindowTitle("抖音批量下载器")
+        icon = app_icon()
+        if not icon.isNull():
+            self.setWindowIcon(icon)
         self.resize(1180, 940)
         self.setMinimumSize(1040, 820)
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
@@ -249,6 +278,11 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.addTab(self._scrollable(self._build_video_page()), "视频 / 作品下载")
         self.tabs.addTab(self._scrollable(self._build_live_page()), "直播录制")
+        self.history_view = HistoryView(self.config_path)
+        self.history_view.redownload.connect(self._apply_links)
+        self.history_view.notify.connect(self._on_history_notice)
+        self.tabs.addTab(self.history_view, "历史记录")
+        self.tabs.currentChanged.connect(self._on_tab_changed)
         layout.addWidget(self.tabs, 5)
         layout.addWidget(self._build_log(), 2)
 
@@ -268,6 +302,18 @@ class MainWindow(QMainWindow):
         self._load_settings()
         self.tabs.setFocus()
         self._restore_geometry()
+
+        if links:
+            self.links_edit.setPlainText("\n".join(links))
+        if save_path:
+            self.path_edit.setText(save_path)
+            self.live_dir_label.setText(save_path)
+        if auto_start and self._collect_urls():
+            QTimer.singleShot(400, self._on_start)
+        if live_url:
+            self.live_url.setText(live_url)
+            self.tabs.setCurrentIndex(1)
+            QTimer.singleShot(500, self._on_live_probe)
 
     # ---------------- 窗口外观 ----------------
 
@@ -293,24 +339,32 @@ class MainWindow(QMainWindow):
         effect.setColor(QColor(22, 24, 35, 38))
         widget.setGraphicsEffect(effect)
 
+    # ---------------- 历史记录 ----------------
+
+    def _on_tab_changed(self, index: int):
+        if index == self.tabs.indexOf(self.history_view):
+            self.history_view.refresh()
+
+    def _apply_links(self, url: str):
+        text = self.links_edit.toPlainText().strip()
+        if text:
+            self.links_edit.setPlainText(text + "\n" + url)
+        else:
+            self.links_edit.setPlainText(url)
+        self.tabs.setCurrentIndex(0)
+        self.links_edit.setFocus()
+        self._show_status("已填入链接，可直接开始下载", 4000)
+
+    def _on_history_notice(self, message: str):
+        if message:
+            self._show_status(message, 4000)
+
     def _show_status(self, message: str, timeout: int = 0):
         if not hasattr(self, "_status"):
             return
         self._status.setText(message)
         if timeout:
             QTimer.singleShot(timeout, lambda: self._status.setText("就绪"))
-
-        if links:
-            self.links_edit.setPlainText("\n".join(links))
-        if save_path:
-            self.path_edit.setText(save_path)
-            self.live_dir_label.setText(save_path)
-        if auto_start and self._collect_urls():
-            QTimer.singleShot(400, self._on_start)
-        if live_url:
-            self.live_url.setText(live_url)
-            self.tabs.setCurrentIndex(1)
-            QTimer.singleShot(500, self._on_live_probe)
 
     # ---------------- 界面搭建 ----------------
 
@@ -473,11 +527,14 @@ class MainWindow(QMainWindow):
 
         grid.addWidget(QLabel("并发线程"), 1, 0)
         self.thread_spin = QSpinBox()
+        self.thread_spin.setObjectName("threadSpin")
         self.thread_spin.setRange(1, 16)
         self.thread_spin.setValue(5)
         self.thread_spin.setMinimumHeight(32)
-        self.thread_spin.setMaximumWidth(90)
-        grid.addWidget(self.thread_spin, 1, 1, 1, 1)
+        self.thread_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.thread_spin.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+        self.thread_spin.setMinimumWidth(44)
+        grid.addWidget(self._build_thread_stepper(), 1, 1, 1, 1)
 
         self.browser_mode = QComboBox()
         self.browser_mode.setMinimumHeight(32)
@@ -492,6 +549,41 @@ class MainWindow(QMainWindow):
         grid.addWidget(self.browser_mode, 1, 2, 1, 2)
         grid.setColumnStretch(1, 1)
         return box
+
+    def _build_thread_stepper(self) -> QWidget:
+        """并发数的自绘步进器：圆角底 + 两个圆形按钮 + 居中数值。"""
+        wrap = QWidget()
+        wrap.setObjectName("stepper")
+        wrap.setFixedHeight(32)
+        wrap.setMaximumWidth(122)
+        wrap.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        row = QHBoxLayout(wrap)
+        row.setContentsMargins(4, 3, 4, 3)
+        row.setSpacing(0)
+
+        self.thread_minus = self._make_step_button("minus", "减少并发")
+        self.thread_minus.clicked.connect(self.thread_spin.stepDown)
+        row.addWidget(self.thread_minus)
+
+        row.addWidget(self.thread_spin, 1)
+
+        self.thread_plus = self._make_step_button("plus", "增加并发")
+        self.thread_plus.clicked.connect(self.thread_spin.stepUp)
+        row.addWidget(self.thread_plus)
+        return wrap
+
+    def _make_step_button(self, kind: str, tip: str) -> QToolButton:
+        btn = QToolButton()
+        btn.setObjectName("stepBtn")
+        btn.setIcon(glyph_icon(kind, 14))
+        btn.setIconSize(QSize(14, 14))
+        btn.setFixedSize(26, 26)
+        btn.setToolTip(tip)
+        btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        btn.setAutoRaise(True)
+        return btn
 
     def _build_links(self) -> QGroupBox:
         box = QGroupBox("下载链接")
@@ -895,6 +987,7 @@ class MainWindow(QMainWindow):
             f"全部完成：作品 {total} 个，成功 {success}，失败 {failed}，跳过 {skipped}，成功率 {rate}",
         )
         self._show_status(f"完成：成功 {success} / 失败 {failed} / 跳过 {skipped}")
+        self.history_view.mark_dirty()
 
     @Slot(str)
     def _on_error(self, message: str):
@@ -909,6 +1002,9 @@ class MainWindow(QMainWindow):
         if self.worker is not None:
             self.worker.deleteLater()
             self.worker = None
+        self.history_view.mark_dirty()
+        if self.tabs.currentIndex() == self.tabs.indexOf(self.history_view):
+            self.history_view.refresh()
 
     # ---------------- 直播录制 ----------------
 

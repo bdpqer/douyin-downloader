@@ -15,6 +15,7 @@ sys.path.insert(0, PROJECT_ROOT)
 
 datas = [
     (os.path.join(PROJECT_ROOT, "config.example.yml"), "."),
+    (os.path.join(PROJECT_ROOT, "assets", "app_icon.png"), "assets"),
 ]
 binaries = []
 hiddenimports = [
@@ -31,6 +32,9 @@ hiddenimports = [
     "gui.worker",
     "gui.live_worker",
     "gui.cookie_worker",
+    "gui.history_view",
+    "gui.icons",
+    "storage.history_store",
     "core.live_downloader",
 ]
 
@@ -93,6 +97,7 @@ exe = EXE(
     a.datas,
     [],
     name="douyin-dl-gui",
+    icon=os.path.join(PROJECT_ROOT, "assets", "app_icon.ico"),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

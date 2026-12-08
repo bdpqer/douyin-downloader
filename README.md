@@ -40,6 +40,7 @@ A practical Douyin downloader with a desktop GUI and a CLI, supporting videos, i
 | **One-click cookie capture** | Chrome → Edge → built-in browser, login cookies written back to config |
 | **Share-text parsing** | Paste the whole share text; links are extracted, de-duplicated and trimmed automatically |
 | **Disk guard** | Aborts before downloading when free space is below 300 MB |
+| **Download history** | Dedicated tab over SQLite: item records (time / type / author / title / file status) and batch records, with search, type & time filters, paging, double-click to open folder, right-click to re-download or delete |
 | Docker deployment | Dockerfile included |
 | CI/CD | GitHub Actions for testing and linting |
 

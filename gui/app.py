@@ -30,6 +30,12 @@ def run(
     app.setApplicationName("抖音批量下载器")
     app.setApplicationDisplayName("抖音批量下载器")
 
+    from gui.icons import app_icon
+
+    icon = app_icon()
+    if not icon.isNull():
+        app.setWindowIcon(icon)
+
     font = QFont("Microsoft YaHei UI", 10)
     app.setFont(font)
 
