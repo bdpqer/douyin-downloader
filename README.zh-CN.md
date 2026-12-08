@@ -1,13 +1,12 @@
-# 抖音下载器 V2.0（Douyin Downloader）
+# 抖音下载器 · Douyin Downloader
 
 <p align="center">
-  <img src="https://socialify.git.ci/jiji262/douyin-downloader/image?custom_description=%E6%8A%96%E9%9F%B3%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E5%B7%A5%E5%85%B7%EF%BC%8C%E5%8E%BB%E6%B0%B4%E5%8D%B0%EF%BC%8C%E6%94%AF%E6%8C%81%E8%A7%86%E9%A2%91%E3%80%81%E5%9B%BE%E9%9B%86%E3%80%81%E4%BD%9C%E8%80%85%E4%B8%BB%E9%A1%B5%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E3%80%82&description=1&font=Jost&forks=1&logo=https%3A%2F%2Fraw.githubusercontent.com%2Fjiji262%2Fdouyin-downloader%2Frefs%2Fheads%2FV1.0%2Fimg%2Flogo.png&name=1&owner=1&pattern=Circuit+Board&pulls=1&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
+  <img src="https://socialify.git.ci/bdpq/douyin-downloader/image?custom_description=%E6%8A%96%E9%9F%B3%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E5%B7%A5%E5%85%B7%EF%BC%8C%E9%99%84%E6%A1%8C%E9%9D%A2%20GUI%EF%BC%8C%E5%8E%BB%E6%B0%B4%E5%8D%B0%EF%BC%8C%E6%94%AF%E6%8C%81%E8%A7%86%E9%A2%91%E3%80%81%E5%9B%BE%E9%9B%86%E3%80%81%E4%BD%9C%E8%80%85%E4%B8%BB%E9%A1%B5%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E3%80%81%E7%9B%B4%E6%92%AD%E5%BD%95%E5%88%B6%E3%80%82&description=1&font=Source%20Code%20Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
 </p>
 
-一个面向实用场景的抖音下载工具，支持视频、图文、合集、音乐、收藏夹等多种类型下载，以及作者主页批量下载，默认带进度展示、重试、数据库去重、下载完整性校验和浏览器兜底能力。
+[![release](https://img.shields.io/github/v/release/bdpq/douyin-downloader?label=release)](https://github.com/bdpq/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpq/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
 
-> 当前文档对应 **V2.0（main 分支）**。  
-> 如需使用旧版，请切回 **V1.0**：`git fetch --all && git switch V1.0`
+一个面向实用场景的抖音下载工具，同时提供**桌面 GUI**与命令行两种用法，支持视频、图文、合集、音乐、收藏夹等多种类型下载，以及作者主页批量下载、直播间录制，默认带进度展示、重试、数据库去重、下载完整性校验和浏览器兜底能力。
 
 ## 功能概览
 
@@ -34,6 +33,11 @@
 | 浏览器兜底 | 翻页受限时启动浏览器，支持人工过验证码 |
 | 下载完整性校验 | Content-Length 比对，不完整文件自动清理并重试 |
 | 进度条展示 | Rich 进度条，支持 `progress.quiet_logs` 静默模式 |
+| **桌面 GUI** | 单文件 `douyin-dl-gui.exe`，无边框磨砂玻璃界面，视频下载与直播录制双标签页 |
+| **直播录制** | 粘贴房间号即可录制，断流自动重连，ffmpeg 无损转封装为可播放 MP4 |
+| **一键抓 Cookie** | 按 Chrome → Edge → 内置浏览器顺序尝试，抓到登录票据自动写回配置 |
+| **分享文案解析** | 整段分享文案直接粘贴，自动抽链接、去重、去尾随标点 |
+| **磁盘保护** | 可用空间低于 300 MB 时提前中止，避免写满系统盘 |
 | Docker 部署 | 提供 Dockerfile |
 | CI/CD | GitHub Actions 自动测试和 lint |
 
@@ -47,9 +51,15 @@
 
 ## 快速开始
 
+### 0) 直接用桌面版（无需 Python）
+
+到 [Releases](https://github.com/bdpq/douyin-downloader/releases) 下载 `douyin-dl-gui.exe`，双击即用。仅 Windows，单文件约 93 MB。
+
+安装、Cookie、验证码、直播录制、自行打包与排错的完整说明见 [docs/使用说明.md](./docs/使用说明.md)。
+
 ### 1) 环境准备
 
-- Python 3.8+
+- Python 3.9+
 - macOS / Linux / Windows
 
 ### 2) 安装依赖
@@ -119,7 +129,7 @@ cookies:
 
 browser_fallback:
   enabled: true
-  headless: false
+  headless: auto
   max_scrolls: 240
   idle_rounds: 8
   wait_timeout_seconds: 600
@@ -162,6 +172,16 @@ python run.py -c config.yml \
 | `--show-warnings` | 显示 warning/error 日志 |
 | `-v, --verbose` | 显示 info/warning/error 日志 |
 | `--version` | 显示版本号 |
+
+### 启动桌面界面
+
+```bash
+python run_gui.py
+```
+
+界面读取同一份 `config.yml`。「下载链接」框可以整段粘贴分享文案，程序自行抽链接，一行一条；「抓取 Cookie」按钮按 Chrome → Edge → 内置浏览器顺序抓登录票据并写回配置。
+
+遇到验证码时，`browser_fallback.headless: auto` 会自动切出可见窗口，人工完成滑块后流程继续；若窗口未出现，把该项改为 `false` 强制可见。
 
 ## 典型场景
 
@@ -400,7 +420,7 @@ rm dy_downloader.db
 这是翻页风控的常见现象。确保：
 
 - `browser_fallback.enabled: true`
-- `browser_fallback.headless: false`
+- `browser_fallback.headless: auto`
 - 浏览器弹窗出现后手动完成验证，不要立即关闭窗口
 
 ### 2) 进度条出现重复刷屏怎么办？
@@ -431,18 +451,14 @@ python -m tools.cookie_fetcher --config config.yml
 sqlite3 dy_downloader.db "SELECT aweme_id, title, author_name, datetime(download_time, 'unixepoch', 'localtime') FROM aweme ORDER BY download_time DESC LIMIT 20;"
 ```
 
-## 旧版切换（V1.0）
+## 自行打包桌面版
 
-如果你要继续使用老脚本风格（V1.0），可切换到旧分支：
-
-```bash
-git fetch --all
-git switch V1.0
+```bat
+pip install -r requirements.txt pyinstaller
+python -m PyInstaller build_exe\douyin_dl_gui.spec --noconfirm --distpath dist --workpath build\pyinstaller_gui
 ```
 
-## 沟通群
-
-<img src="./img/fuye.jpg" alt="qun" width="360" />
+产物 `dist\douyin-dl-gui.exe`（单文件约 93 MB）。打包需要至少 1 GB 空闲磁盘，空间不足会导致产物被截断。
 
 ## 免责声明
 

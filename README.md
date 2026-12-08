@@ -1,15 +1,14 @@
-# Douyin Downloader V2.0
+# Douyin Downloader · 抖音下载器
 
 <p align="center">
-  <img src="https://socialify.git.ci/jiji262/douyin-downloader/image?custom_description=Douyin+batch+download+tool%2C+remove+watermarks%2C+support+batch+download+of+videos%2C+gallery%2C+and+author+homepages.&description=1&font=Source+Code+Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
+  <img src="https://socialify.git.ci/bdpq/douyin-downloader/image?custom_description=Douyin+download+tool+with+desktop+GUI%2C+no+watermark%2C+video+%2F+gallery+%2F+profile+batch+download+%2F+live+recording&description=1&font=Source+Code+Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
 </p>
+
+[![release](https://img.shields.io/github/v/release/bdpq/douyin-downloader?label=release)](https://github.com/bdpq/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpq/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
 
 中文文档 (Chinese): [README.zh-CN.md](./README.zh-CN.md)
 
-A practical Douyin downloader supporting videos, image-notes, collections, music, favorites collections, and profile batch downloads, with progress display, retries, SQLite deduplication, download integrity checks, and browser fallback support.
-
-> This document targets **V2.0 (`main` branch)**.  
-> For the legacy version, switch to **V1.0**: `git fetch --all && git switch V1.0`
+A practical Douyin downloader with a desktop GUI and a CLI, supporting videos, image-notes, collections, music, favorites collections, profile batch downloads, and live-room recording — with progress display, retries, SQLite deduplication, download integrity checks, and browser fallback.
 
 ## Feature Overview
 
@@ -36,6 +35,11 @@ A practical Douyin downloader supporting videos, image-notes, collections, music
 | Browser fallback | Launches browser when pagination is blocked, manual CAPTCHA supported |
 | Download integrity check | Content-Length validation, auto-cleanup of incomplete files |
 | Progress display | Rich progress bars, supports `progress.quiet_logs` quiet mode |
+| **Desktop GUI** | Single-file `douyin-dl-gui.exe`, frameless frosted-glass window, separate tabs for video and live |
+| **Live recording** | Paste a room id, auto-reconnect on stream drop, lossless ffmpeg remux to MP4 |
+| **One-click cookie capture** | Chrome → Edge → built-in browser, login cookies written back to config |
+| **Share-text parsing** | Paste the whole share text; links are extracted, de-duplicated and trimmed automatically |
+| **Disk guard** | Aborts before downloading when free space is below 300 MB |
 | Docker deployment | Dockerfile included |
 | CI/CD | GitHub Actions for testing and linting |
 
@@ -48,6 +52,12 @@ A practical Douyin downloader supporting videos, image-notes, collections, music
 - `increase` currently applies to `post` / `like` / `mix` / `music`; favorites collection modes do not support incremental stop
 
 ## Quick Start
+
+### 0) Desktop build (no Python needed)
+
+Download `douyin-dl-gui.exe` from [Releases](https://github.com/bdpq/douyin-downloader/releases), double-click and use the GUI. Windows only, single file, ~93 MB.
+
+A detailed guide (install, cookies, CAPTCHA, live recording, build) is in [docs/使用说明.md](./docs/使用说明.md).
 
 ### 1) Requirements
 
@@ -121,7 +131,7 @@ cookies:
 
 browser_fallback:
   enabled: true
-  headless: false
+  headless: auto
   max_scrolls: 240
   idle_rounds: 8
   wait_timeout_seconds: 600
@@ -164,6 +174,16 @@ python run.py -c config.yml \
 | `--show-warnings` | Show warning/error logs |
 | `-v, --verbose` | Show info/warning/error logs |
 | `--version` | Show version number |
+
+### Run the desktop GUI
+
+```bash
+python run_gui.py
+```
+
+The GUI reads the same `config.yml`. Paste the whole share text into the link box — links are extracted automatically, one per line. Login cookies can be captured with the built-in 「抓取 Cookie」 button or through `python -m tools.cookie_fetcher --config config.yml`.
+
+When a CAPTCHA shows up, `browser_fallback.headless: auto` switches to a visible browser window; complete the slider manually and the run continues.
 
 ## Typical Scenarios
 
@@ -433,18 +453,14 @@ Check in order:
 sqlite3 dy_downloader.db "SELECT aweme_id, title, author_name, datetime(download_time, 'unixepoch', 'localtime') FROM aweme ORDER BY download_time DESC LIMIT 20;"
 ```
 
-## Legacy Version (V1.0)
+## Building the Desktop EXE
 
-If you prefer the legacy script style (V1.0):
-
-```bash
-git fetch --all
-git switch V1.0
+```bat
+pip install -r requirements.txt pyinstaller
+python -m PyInstaller build_exe\douyin_dl_gui.spec --noconfirm --distpath dist --workpath build\pyinstaller_gui
 ```
 
-## Community Group
-
-<img src="./img/fuye.jpg" alt="qun" width="360" />
+Output: `dist\douyin-dl-gui.exe` (one-file, ~93 MB). At least 1 GB of free disk is required, otherwise the artifact gets truncated.
 
 ## Disclaimer
 
