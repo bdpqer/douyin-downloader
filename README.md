@@ -1,10 +1,10 @@
 # Douyin Downloader · 抖音下载器
 
 <p align="center">
-  <img src="https://socialify.git.ci/bdpq/douyin-downloader/image?custom_description=Douyin+download+tool+with+desktop+GUI%2C+no+watermark%2C+video+%2F+gallery+%2F+profile+batch+download+%2F+live+recording&description=1&font=Source+Code+Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
+  <img src="https://socialify.git.ci/bdpqer/douyin-downloader/image?custom_description=Douyin+download+tool+with+desktop+GUI%2C+no+watermark%2C+video+%2F+gallery+%2F+profile+batch+download+%2F+live+recording&description=1&font=Source+Code+Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
 </p>
 
-[![release](https://img.shields.io/github/v/release/bdpq/douyin-downloader?label=release)](https://github.com/bdpq/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpq/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
+[![release](https://img.shields.io/github/v/release/bdpqer/douyin-downloader?label=release)](https://github.com/bdpqer/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpqer/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
 
 中文文档 (Chinese): [README.zh-CN.md](./README.zh-CN.md)
 
@@ -55,7 +55,7 @@ A practical Douyin downloader with a desktop GUI and a CLI, supporting videos, i
 
 ### 0) Desktop build (no Python needed)
 
-Download `douyin-dl-gui.exe` from [Releases](https://github.com/bdpq/douyin-downloader/releases), double-click and use the GUI. Windows only, single file, ~93 MB.
+Download `douyin-dl-gui.exe` from [Releases](https://github.com/bdpqer/douyin-downloader/releases), double-click and use the GUI. Windows only, single file, ~93 MB.
 
 A detailed guide (install, cookies, CAPTCHA, live recording, build) is in [docs/使用说明.md](./docs/使用说明.md).
 

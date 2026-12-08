@@ -1,10 +1,10 @@
 # 抖音下载器 · Douyin Downloader
 
 <p align="center">
-  <img src="https://socialify.git.ci/bdpq/douyin-downloader/image?custom_description=%E6%8A%96%E9%9F%B3%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E5%B7%A5%E5%85%B7%EF%BC%8C%E9%99%84%E6%A1%8C%E9%9D%A2%20GUI%EF%BC%8C%E5%8E%BB%E6%B0%B4%E5%8D%B0%EF%BC%8C%E6%94%AF%E6%8C%81%E8%A7%86%E9%A2%91%E3%80%81%E5%9B%BE%E9%9B%86%E3%80%81%E4%BD%9C%E8%80%85%E4%B8%BB%E9%A1%B5%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E3%80%81%E7%9B%B4%E6%92%AD%E5%BD%95%E5%88%B6%E3%80%82&description=1&font=Source%20Code%20Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
+  <img src="https://socialify.git.ci/bdpqer/douyin-downloader/image?custom_description=%E6%8A%96%E9%9F%B3%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E5%B7%A5%E5%85%B7%EF%BC%8C%E9%99%84%E6%A1%8C%E9%9D%A2%20GUI%EF%BC%8C%E5%8E%BB%E6%B0%B4%E5%8D%B0%EF%BC%8C%E6%94%AF%E6%8C%81%E8%A7%86%E9%A2%91%E3%80%81%E5%9B%BE%E9%9B%86%E3%80%81%E4%BD%9C%E8%80%85%E4%B8%BB%E9%A1%B5%E6%89%B9%E9%87%8F%E4%B8%8B%E8%BD%BD%E3%80%81%E7%9B%B4%E6%92%AD%E5%BD%95%E5%88%B6%E3%80%82&description=1&font=Source%20Code%20Pro&forks=1&owner=1&pattern=Circuit+Board&stargazers=1&theme=Light" alt="douyin-downloader" width="820" />
 </p>
 
-[![release](https://img.shields.io/github/v/release/bdpq/douyin-downloader?label=release)](https://github.com/bdpq/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpq/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
+[![release](https://img.shields.io/github/v/release/bdpqer/douyin-downloader?label=release)](https://github.com/bdpqer/douyin-downloader/releases) [![license](https://img.shields.io/github/license/bdpqer/douyin-downloader)](./LICENSE) [![python](https://img.shields.io/badge/python-3.9%2B-blue)](./requirements.txt)
 
 一个面向实用场景的抖音下载工具，同时提供**桌面 GUI**与命令行两种用法，支持视频、图文、合集、音乐、收藏夹等多种类型下载，以及作者主页批量下载、直播间录制，默认带进度展示、重试、数据库去重、下载完整性校验和浏览器兜底能力。
 
@@ -53,7 +53,7 @@
 
 ### 0) 直接用桌面版（无需 Python）
 
-到 [Releases](https://github.com/bdpq/douyin-downloader/releases) 下载 `douyin-dl-gui.exe`，双击即用。仅 Windows，单文件约 93 MB。
+到 [Releases](https://github.com/bdpqer/douyin-downloader/releases) 下载 `douyin-dl-gui.exe`，双击即用。仅 Windows，单文件约 93 MB。
 
 安装、Cookie、验证码、直播录制、自行打包与排错的完整说明见 [docs/使用说明.md](./docs/使用说明.md)。
 
