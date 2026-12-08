@@ -1,0 +1,77 @@
+link:
+  - https://v.douyin.com/JnGbF62lUMo/
+
+path: ./Downloaded/
+
+music: true
+cover: true
+avatar: true
+json: true
+
+start_time: ""
+end_time: ""
+
+folderstyle: true
+
+mode:
+  - post
+
+number:
+  post: 1
+  like: 0
+  allmix: 0
+  mix: 0
+  music: 0
+  collect: 0
+  collectmix: 0
+
+increase:
+  post: false
+  like: false
+  allmix: false
+  mix: false
+  music: false
+
+thread: 5
+retry_times: 3
+proxy: ""
+database: true
+database_path: dy_downloader.db
+
+progress:
+  quiet_logs: true
+
+transcript:
+  enabled: false
+  model: gpt-4o-mini-transcribe
+  output_dir: ""
+  response_formats:
+    - txt
+    - json
+  api_url: https://api.openai.com/v1/audio/transcriptions
+  api_key_env: OPENAI_API_KEY
+  api_key: ""
+
+browser_fallback:
+  enabled: true
+  headless: auto
+  max_scrolls: 240
+  idle_rounds: 8
+  wait_timeout_seconds: 600
+  # 出现验证码时等待人工处理的最长秒数
+  captcha_wait_seconds: 600
+
+live:
+  enabled: true
+  quality: 原画
+  output: ./Recordings
+  format: ts
+
+cookies:
+  passport_csrf_token: 7fad8218ffaca8478ada75f9df9153e7
+  sid_guard: 1fd98f88db73b75cc9eed6706dd2e0fb%7C1773194932%7C5184000%7CSun%2C+10-May-2026+02%3A08%3A52+GMT
+  sid_tt: 1fd98f88db73b75cc9eed6706dd2e0fb
+  sessionid: 1fd98f88db73b75cc9eed6706dd2e0fb
+  odin_tt: bea9402171c51037d2c21f5439ec55dc41b3b0122f421b4623a88a20608a0f045c10383edabe8b3db81ee56fc5c7ee2baeb4b63ec91d59e3d8d7b4e33ec69df54b30856de0dc95f1e1493b548afe9b43
+  ttwid: 1%7C0qiUtZKAYZY50zubUiLWYMmMTKrs1VoL-PNTlElFew4%7C1773194937%7C3bd7abeac04e336f9dd9c7cf13c3995fb4df7b67a0b528289d5e88db23fcb081
+  msToken: cfpgcTNuiN8Yx0_xJak018qwOgCyvdzehd6ZfddR3c4lRS9C95H8yNmOMLqEPcxZ9gv4dhjIvUMUi9Z05m4i5QfHRKqJ6-IWNM8paSH8012eKjhVHbf3Un-umtoZboAhsM1jpcuyvJd6pqgj_7j-ShE86p4n3DmnNjFhsce3yBnXXftcKNPStJh2
